@@ -12,7 +12,7 @@ const partnersList = [
 
 const PartnerLogo = ({ partner }) => (
   <div className="flex items-center gap-2.5 px-8 py-2 cursor-pointer whitespace-nowrap group">
-    <span className="text-gray-300 group-hover:text-gray-600 transition-colors duration-300">
+    <span className="text-gray-300 group-hover:text-sky-400 transition-colors duration-300 group-hover:scale-110 inline-block transition-transform">
       {partner.icon}
     </span>
     <span
@@ -28,12 +28,19 @@ const Divider = () => (
   <span className="text-gray-200 text-lg select-none">|</span>
 );
 
-const MarqueeRow = ({ direction = 'left', speed = 35 }) => {
+const MarqueeRow = ({ direction = 'left', speed = 35, visible, delay = 0 }) => {
   const items = [...partnersList, ...partnersList, ...partnersList, ...partnersList];
   const animClass = direction === 'left' ? 'marquee-left' : 'marquee-right';
 
   return (
-    <div className="overflow-hidden border-t border-gray-100 py-1">
+    <div
+      className="overflow-hidden border-t border-gray-100 py-1"
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translateX(0)' : direction === 'left' ? 'translateX(-60px)' : 'translateX(60px)',
+        transition: `opacity 0.8s ${delay}s, transform 0.8s ${delay}s cubic-bezier(.22,1,.36,1)`,
+      }}
+    >
       <div
         className={animClass}
         style={{ display: 'flex', width: 'max-content', animationDuration: `${speed}s` }}
@@ -66,43 +73,22 @@ const Partners = () => {
     <section ref={sectionRef} className="bg-white py-20 overflow-hidden">
       {/* Title */}
       <h2
-        className={`font-black text-center mb-14 transition-all duration-700 ${
-          visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-        }`}
+        className="font-black text-center mb-14"
         style={{
           fontSize: 'clamp(40px, 8vw, 100px)',
           fontFamily: '"Courier New", Courier, monospace',
           letterSpacing: '-1px',
+          opacity: visible ? 1 : 0,
+          transform: visible ? 'translateY(0)' : 'translateY(40px)',
+          transition: 'opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1)',
         }}
       >
         Our Partners
       </h2>
 
-      {/* 3 Marquee rows */}
-      <MarqueeRow direction="left"  speed={40} />
-      <MarqueeRow direction="right" speed={32} />
-      <MarqueeRow direction="left"  speed={45} />
-
-      <style>{`
-        .marquee-left {
-          animation: scrollLeft linear infinite;
-        }
-        .marquee-right {
-          animation: scrollRight linear infinite;
-        }
-        @keyframes scrollLeft {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-        @keyframes scrollRight {
-          from { transform: translateX(-50%); }
-          to   { transform: translateX(0); }
-        }
-        .marquee-left:hover,
-        .marquee-right:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
+      <MarqueeRow direction="left"  speed={40} visible={visible} delay={0.2} />
+      <MarqueeRow direction="right" speed={32} visible={visible} delay={0.35} />
+      <MarqueeRow direction="left"  speed={45} visible={visible} delay={0.5} />
     </section>
   );
 };

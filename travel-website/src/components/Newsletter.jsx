@@ -4,13 +4,12 @@ const Newsletter = () => {
   const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [focused, setFocused] = useState(false);
   const sectionRef = useRef(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisible(true);
-      },
+      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
       { threshold: 0.15 }
     );
     if (sectionRef.current) observer.observe(sectionRef.current);
@@ -32,14 +31,19 @@ const Newsletter = () => {
       className="relative overflow-hidden flex flex-col items-center justify-center"
       style={{ minHeight: 500 }}
     >
-      {/* Background Image — Gyeongbokgung Palace autumn pavilion lake reflection (Pexels, free) */}
-      <div className="absolute inset-0">
+      {/* Background image with scale reveal */}
+      <div
+        className="absolute inset-0"
+        style={{
+          transform: visible ? 'scale(1)' : 'scale(1.1)',
+          transition: 'transform 1.4s cubic-bezier(.22,1,.36,1)',
+        }}
+      >
         <img
           src="https://images.pexels.com/photos/6435268/pexels-photo-6435268.jpeg?auto=compress&cs=tinysrgb&w=1600"
           alt="Gyeongbokgung Palace autumn lake"
           className="w-full h-full object-cover object-center"
         />
-        {/* Top white fade matching screenshot */}
         <div
           className="absolute inset-0"
           style={{
@@ -51,53 +55,117 @@ const Newsletter = () => {
 
       {/* Content */}
       <div className="relative z-10 w-full flex flex-col items-center px-6 pt-16 pb-20">
+
         <p
-          className={`text-gray-700 text-base tracking-wide mb-1 transition-all duration-700 ${
-            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-          }`}
-          style={{ fontWeight: 400 }}
+          className="text-gray-700 text-base tracking-wide mb-1"
+          style={{
+            fontWeight: 400,
+            opacity: visible ? 1 : 0,
+            transform: visible ? 'translateY(0)' : 'translateY(20px)',
+            transition: 'opacity 0.6s 0.1s, transform 0.6s 0.1s cubic-bezier(.22,1,.36,1)',
+          }}
         >
           Subscribe Our
         </p>
 
-        <h2
-          className={`text-gray-900 font-black leading-none mb-16 transition-all duration-700 delay-100 ${
-            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-          }`}
+        {/* Big title — split letter animation */}
+        <div
+          className="mb-16 overflow-hidden"
           style={{
-            fontSize: 'clamp(52px, 10vw, 110px)',
-            fontFamily: '"Courier New", Courier, monospace',
-            letterSpacing: '-1px',
+            opacity: visible ? 1 : 0,
+            transition: 'opacity 0.1s 0.2s',
           }}
         >
-          Newsletter
-        </h2>
+          {'Newsletter'.split('').map((letter, i) => (
+            <span
+              key={i}
+              className="inline-block font-black text-gray-900"
+              style={{
+                fontSize: 'clamp(52px, 10vw, 110px)',
+                fontFamily: '"Courier New", Courier, monospace',
+                letterSpacing: '-1px',
+                display: 'inline-block',
+                opacity: visible ? 1 : 0,
+                transform: visible ? 'translateY(0)' : 'translateY(80px)',
+                transition: `opacity 0.6s ${0.25 + i * 0.04}s, transform 0.6s ${0.25 + i * 0.04}s cubic-bezier(.22,1,.36,1)`,
+              }}
+            >
+              {letter}
+            </span>
+          ))}
+        </div>
 
-        {/* Flat rectangle form — no border-radius */}
+        {/* Form */}
         <form
           onSubmit={handleSubscribe}
-          className={`flex items-stretch transition-all duration-700 delay-200 ${
-            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-          }`}
-          style={{ width: '100%', maxWidth: 420 }}
+          className="flex items-stretch"
+          style={{
+            width: '100%',
+            maxWidth: 420,
+            opacity: visible ? 1 : 0,
+            transform: visible ? 'translateY(0) scale(1)' : 'translateY(30px) scale(0.95)',
+            transition: 'opacity 0.7s 0.6s, transform 0.7s 0.6s cubic-bezier(.22,1,.36,1)',
+          }}
         >
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder="Enter your email"
-            className="flex-1 bg-white text-gray-700 placeholder-gray-400 px-5 py-3 text-sm border border-gray-200 border-r-0 focus:outline-none focus:border-sky-400"
-            style={{ borderRadius: 0 }}
+            className="flex-1 bg-white text-gray-700 placeholder-gray-400 px-5 py-3 text-sm border border-gray-200 border-r-0 focus:outline-none"
+            style={{
+              borderRadius: 0,
+              borderColor: focused ? '#38bdf8' : '#e5e7eb',
+              boxShadow: focused ? '0 0 0 3px rgba(56,189,248,0.15)' : 'none',
+              transition: 'border-color 0.2s, box-shadow 0.2s',
+            }}
             required
           />
           <button
             type="submit"
-            className="bg-sky-400 hover:bg-sky-500 text-white font-semibold px-7 py-3 text-sm transition-colors whitespace-nowrap"
-            style={{ borderRadius: 0 }}
+            className="text-white font-semibold px-7 py-3 text-sm whitespace-nowrap overflow-hidden relative"
+            style={{
+              borderRadius: 0,
+              background: subscribed ? '#22c55e' : '#38bdf8',
+              transition: 'background 0.4s',
+            }}
           >
-            {subscribed ? '✓ Subscribed!' : 'Subscribe'}
+            <span
+              className="inline-block"
+              style={{
+                transform: subscribed ? 'translateY(-100%)' : 'translateY(0)',
+                opacity: subscribed ? 0 : 1,
+                transition: 'transform 0.3s, opacity 0.3s',
+                position: subscribed ? 'absolute' : 'relative',
+              }}
+            >
+              Subscribe
+            </span>
+            <span
+              className="inline-block"
+              style={{
+                transform: subscribed ? 'translateY(0)' : 'translateY(100%)',
+                opacity: subscribed ? 1 : 0,
+                transition: 'transform 0.3s, opacity 0.3s',
+                position: subscribed ? 'relative' : 'absolute',
+              }}
+            >
+              ✓ Done!
+            </span>
           </button>
         </form>
+
+        {/* Decorative line */}
+        <div
+          className="mt-8 h-px bg-gray-300 origin-center"
+          style={{
+            width: '120px',
+            transform: visible ? 'scaleX(1)' : 'scaleX(0)',
+            transition: 'transform 0.8s 0.9s cubic-bezier(.22,1,.36,1)',
+          }}
+        />
       </div>
     </section>
   );
